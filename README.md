@@ -131,6 +131,18 @@ Generated app data:
 - [lib/retailer-catalog.json](/Users/abhays/Desktop/CSProj/lib/retailer-catalog.json)
 
 
+## Troubleshooting
+
+**Metro bundler errors**: Clear cache with `npx expo start --clear`
+
+**ML Kit face detection not working**: Ensure native iOS build is complete with `npx expo prebuild --platform ios` and `npx pod-install`
+
+**Pod install failures**: Try `rm -rf ios/Pods ios/Podfile.lock` then rerun `npx pod-install`
+
+**Memory issues on older devices**: App loads retailer JSON on startup. Monitor `lib/retailer-catalog.ts` if scale grows beyond current CSV datasets.
+
+**Type errors after dependency updates**: Run `npm install` and `npm run typecheck` to verify TypeScript
+
 ## Submission Notes
 
 - app name in UI: `Hueview`
