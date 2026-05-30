@@ -22,6 +22,14 @@ Hueview is an iPhone-first Expo Router app that analyzes a selfie locally, estim
 
 ## Confidence Score
 
+Face detection confidence is measured by the ML Kit detector. Low-light conditions or partial face visibility may lower confidence. Results are most accurate with:
+- Front-facing selfie
+- Well-lit environment
+- Face centered and fully visible
+- Phone held 8-12 inches from face
+
+If confidence is low, app will prompt for a retry.
+
 ## App Color Palette
 
 The UI uses a warm neutral palette with dark espresso accents.
