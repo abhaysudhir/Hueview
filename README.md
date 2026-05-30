@@ -40,17 +40,17 @@ Core UI colors:
 - primary button / dark accent: `#2f140c`
 - border: `#d7b19b`
 
-Palette swatches for analysis results are defined in [app/results.tsx](/Users/abhays/Desktop/CSProj/app/results.tsx) through the `getColorHex` map.
+Palette swatches for analysis results are defined in [app/results.tsx](app/results.tsx) through the `getColorHex` map.
 
 ## Project Structure
 
-- [app/index.tsx](/Users/abhays/Desktop/CSProj/app/index.tsx): home screen
-- [app/camera.tsx](/Users/abhays/Desktop/CSProj/app/camera.tsx): capture and analysis flow
-- [app/results.tsx](/Users/abhays/Desktop/CSProj/app/results.tsx): palette and retailer results
-- [lib/analysis.ts](/Users/abhays/Desktop/CSProj/lib/analysis.ts): selfie analysis heuristics
-- [lib/color-rules.ts](/Users/abhays/Desktop/CSProj/lib/color-rules.ts): palette rule dataset
-- [lib/retailer-catalog.json](/Users/abhays/Desktop/CSProj/lib/retailer-catalog.json): stored retailer listings
-- [lib/retailer-catalog.ts](/Users/abhays/Desktop/CSProj/lib/retailer-catalog.ts): retailer lookup logic
+- [app/index.tsx](app/index.tsx): home screen
+- [app/camera.tsx](app/camera.tsx): capture and analysis flow
+- [app/results.tsx](app/results.tsx): palette and retailer results
+- [lib/analysis.ts](lib/analysis.ts): selfie analysis heuristics
+- [lib/color-rules.ts](lib/color-rules.ts): palette rule dataset
+- [lib/retailer-catalog.json](lib/retailer-catalog.json): stored retailer listings
+- [lib/retailer-catalog.ts](lib/retailer-catalog.ts): retailer lookup logic
 
 ## Install
 
