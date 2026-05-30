@@ -62,10 +62,32 @@ Palette swatches for analysis results are defined in [app/results.tsx](app/resul
 - [lib/retailer-catalog.json](lib/retailer-catalog.json): stored retailer listings
 - [lib/retailer-catalog.ts](lib/retailer-catalog.ts): retailer lookup logic
 
+## Prerequisites
+
+- **Node.js**: v18+ (LTS recommended)
+- **npm**: v8+ or **yarn**
+- **Expo CLI**: `npm install -g expo-cli` or use `npx expo`
+- **iOS build**: Xcode 15.0+ with Command Line Tools (`xcode-select --install`)
+- **iOS Simulator** or **physical iPhone** with iOS 14.0+
+- **CocoaPods**: `sudo gem install cocoapods`
+
+Verify setup with:
+```bash
+node --version
+npm --version
+xcode-select --version
+pod --version
+```
+
 ## Install
 
 ```bash
 npm install
+```
+
+If you encounter Expo doctor warnings, run:
+```bash
+npx expo-doctor --fix-all
 ```
 
 ## Run In Development
