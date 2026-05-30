@@ -32,21 +32,23 @@ If confidence is low, app will prompt for a retry.
 
 ## App Color Palette
 
-The UI uses a warm neutral palette with dark espresso accents.
+The UI uses a warm neutral palette with dark espresso accents, designed to feel approachable and complement diverse skin tones during color analysis.
 
-Core UI colors:
+**Core UI colors:**
 
-- background: `#fbf2ea`
-- secondary background: `#fff9f5`
-- card background: `#fff7f1`
-- soft card / highlight: `#fff1e8`
-- active chip background: `#f3dfd0`
-- primary text: `#28140e`
-- body text: `#5d4034`
-- muted text: `#8e6a59`
-- accent text: `#8e4f2a`
-- primary button / dark accent: `#2f140c`
-- border: `#d7b19b`
+- background: `#fbf2ea` — main screen background, warm cream
+- secondary background: `#fff9f5` — elevated surface, very light
+- card background: `#fff7f1` — content cards
+- soft card / highlight: `#fff1e8` — hover/selected states
+- active chip background: `#f3dfd0` — active selection, warm beige
+- primary text: `#28140e` — dark espresso, highest contrast
+- body text: `#5d4034` — readable brown
+- muted text: `#8e6a59` — secondary/disabled text
+- accent text: `#8e4f2a` — highlights, warnings
+- primary button / dark accent: `#2f140c` — strong emphasis
+- border: `#d7b19b` — subtle dividers
+
+**Result swatches:** Generated dynamically in [app/results.tsx](app/results.tsx) based on detected skin profile. Palette maps undertone (cool/warm/neutral) to seasonal color recommendations.
 
 Palette swatches for analysis results are defined in [app/results.tsx](app/results.tsx) through the `getColorHex` map.
 
