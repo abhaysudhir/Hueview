@@ -1,6 +1,7 @@
 import retailerCatalogJson from './retailer-catalog.json';
 import { StyleAudience } from './types';
 
+/** Broad color family for grouping similar colors */
 export type RetailerColorFamily =
   | 'red'
   | 'yellow'
@@ -11,20 +12,43 @@ export type RetailerColorFamily =
   | 'beige'
   | 'dark';
 
+/** Clothing item from a retailer, tagged with color for matching */
 export type RetailerProduct = {
+  /** Unique product ID */
   id: string;
+  /** Style audience (women/men) */
   audience: StyleAudience;
+  /** Primary color of the item */
   color: string;
+  /** Retailer name */
   retailer: string;
+  /** Product name/title */
   title: string;
+  /** Price string (e.g., "$49.99") */
   price: string;
+  /** Product category (clothing type) */
   category: string;
+  /** Deep link or purchase URL */
   url: string;
+  /** Product image URL */
   imageUrl: string;
+  /** Whether this is a sponsored listing */
   sponsored: boolean;
 };
 
 const RETAILER_PRODUCTS = retailerCatalogJson as RetailerProduct[];
+
+/** Map of color family to keywords that match colors in that family */
+const COLOR_FAMILY_KEYWORDS: Record<RetailerColorFamily, string[]> = {
+  red: ['coral', 'red', 'papaya', 'watermelon', 'cranberry', 'rust'],
+  yellow: ['yellow', 'mustard', 'gold', 'marigold', 'saffron', 'turmeric'],
+  green: ['green', 'olive', 'jade', 'emerald', 'pine', 'forest'],
+  blue: ['blue', 'teal', 'navy', 'cobalt', 'sapphire', 'periwinkle'],
+  purple: ['purple', 'plum', 'berry', 'lavender', 'lilac', 'orchid', 'amethyst', 'magenta', 'fuchsia', 'mulberry', 'aubergine'],
+  light: ['white', 'ivory', 'cream', 'oat', 'ecru'],
+  beige: ['beige', 'camel', 'taupe', 'sand', 'greige', 'mushroom'],
+  dark: [],
+} as const;
 
 function getProductKey(product: RetailerProduct): string {
   return [product.audience, product.retailer, product.title, product.url]
@@ -32,93 +56,21 @@ function getProductKey(product: RetailerProduct): string {
     .toLowerCase();
 }
 
+/** Map a color name to its broad family for matching against products */
 export function normalizeColorFamily(color: string): RetailerColorFamily {
   const normalized = color.toLowerCase();
 
-  if (
-    normalized.includes('coral') ||
-    normalized.includes('red') ||
-    normalized.includes('papaya') ||
-    normalized.includes('watermelon') ||
-    normalized.includes('cranberry') ||
-    normalized.includes('rust')
-  ) {
-    return 'red';
-  }
-
-  if (
-    normalized.includes('yellow') ||
-    normalized.includes('mustard') ||
-    normalized.includes('gold') ||
-    normalized.includes('marigold') ||
-    normalized.includes('saffron') ||
-    normalized.includes('turmeric')
-  ) {
-    return 'yellow';
-  }
-
-  if (
-    normalized.includes('green') ||
-    normalized.includes('olive') ||
-    normalized.includes('jade') ||
-    normalized.includes('emerald') ||
-    normalized.includes('pine') ||
-    normalized.includes('forest')
-  ) {
-    return 'green';
-  }
-
-  if (
-    normalized.includes('blue') ||
-    normalized.includes('teal') ||
-    normalized.includes('navy') ||
-    normalized.includes('cobalt') ||
-    normalized.includes('sapphire') ||
-    normalized.includes('periwinkle')
-  ) {
-    return 'blue';
-  }
-
-  if (
-    normalized.includes('purple') ||
-    normalized.includes('plum') ||
-    normalized.includes('berry') ||
-    normalized.includes('lavender') ||
-    normalized.includes('lilac') ||
-    normalized.includes('orchid') ||
-    normalized.includes('amethyst') ||
-    normalized.includes('magenta') ||
-    normalized.includes('fuchsia') ||
-    normalized.includes('mulberry') ||
-    normalized.includes('aubergine')
-  ) {
-    return 'purple';
-  }
-
-  if (
-    normalized.includes('white') ||
-    normalized.includes('ivory') ||
-    normalized.includes('cream') ||
-    normalized.includes('oat') ||
-    normalized.includes('ecru')
-  ) {
-    return 'light';
-  }
-
-  if (
-    normalized.includes('beige') ||
-    normalized.includes('camel') ||
-    normalized.includes('taupe') ||
-    normalized.includes('sand') ||
-    normalized.includes('greige') ||
-    normalized.includes('mushroom')
-  ) {
-    return 'beige';
+  for (const [family, keywords] of Object.entries(COLOR_FAMILY_KEYWORDS)) {
+    if (keywords.some(keyword => normalized.includes(keyword))) {
+      return family as RetailerColorFamily;
+    }
   }
 
   return 'dark';
 }
 
+/** Find products matching the given colors, prioritizing exact matches then family matches.
+ * Returns one unique product per color, avoiding duplicates across requests. */
 export function getRetailerProductsForColors(
   colors: string[],
   audience: StyleAudience
