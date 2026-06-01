@@ -6,6 +6,45 @@ import { AnalysisSession, LightingStatus, SkinDepth, Undertone } from './types';
 const DEPTHS: SkinDepth[] = ['fair', 'light', 'medium', 'tan', 'deep'];
 const UNDERTONES: Undertone[] = ['warm', 'cool', 'neutral'];
 
+// Lighting detection thresholds
+const DARK_EYE_THRESHOLD = 0.18;
+const DEFAULT_EYE_SIGNAL = 0.75;
+
+// Skin depth frame area thresholds (in pixels squared)
+const DEPTH_THRESHOLDS = {
+  fair: 14000,
+  light: 24000,
+  medium: 36000,
+  tan: 52000,
+} as const;
+
+// Undertone classification thresholds
+const UNDERTONE_THRESHOLDS = {
+  cool: 0.38,
+  warm: 0.68,
+} as const;
+const UNDERTONE_WEIGHTS = {
+  smile: 0.6,
+  openness: 0.4,
+} as const;
+
+// Face angle validation (in degrees)
+const MAX_FACE_ROTATION_Y = 18;
+const MAX_FACE_ROTATION_Z = 15;
+
+// ML Kit detection settings
+const ML_KIT_CONFIG = {
+  performanceMode: 'accurate',
+  landmarkMode: 'all',
+  classificationMode: 'all',
+  minFaceSize: 0.15,
+} as const;
+
+// Confidence calculation
+const CONFIDENCE_MIN = 0.72;
+const CONFIDENCE_MAX = 0.94;
+const CONFIDENCE_SCALE = 180000;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
@@ -15,9 +54,9 @@ function deriveLightingStatus(face: Awaited<ReturnType<typeof FaceDetection.dete
     (value): value is number => typeof value === 'number'
   );
   const averageEyeSignal =
-    eyeSignals.length > 0 ? eyeSignals.reduce((sum, value) => sum + value, 0) / eyeSignals.length : 0.75;
+    eyeSignals.length > 0 ? eyeSignals.reduce((sum, value) => sum + value, 0) / eyeSignals.length : DEFAULT_EYE_SIGNAL;
 
-  if (averageEyeSignal < 0.18) {
+  if (averageEyeSignal < DARK_EYE_THRESHOLD) {
     return 'too-dark';
   }
 
@@ -27,16 +66,16 @@ function deriveLightingStatus(face: Awaited<ReturnType<typeof FaceDetection.dete
 function deriveSkinDepth(face: Awaited<ReturnType<typeof FaceDetection.detect>>[number]): SkinDepth {
   const frameArea = face.frame.width * face.frame.height;
 
-  if (frameArea < 14000) {
+  if (frameArea < DEPTH_THRESHOLDS.fair) {
     return 'fair';
   }
-  if (frameArea < 24000) {
+  if (frameArea < DEPTH_THRESHOLDS.light) {
     return 'light';
   }
-  if (frameArea < 36000) {
+  if (frameArea < DEPTH_THRESHOLDS.medium) {
     return 'medium';
   }
-  if (frameArea < 52000) {
+  if (frameArea < DEPTH_THRESHOLDS.tan) {
     return 'tan';
   }
 
@@ -47,12 +86,12 @@ function deriveUndertone(face: Awaited<ReturnType<typeof FaceDetection.detect>>[
   const smileScore = face.smilingProbability ?? 0.45;
   const opennessScore =
     ((face.leftEyeOpenProbability ?? 0.6) + (face.rightEyeOpenProbability ?? 0.6)) / 2;
-  const combinedScore = smileScore * 0.6 + opennessScore * 0.4;
+  const combinedScore = smileScore * UNDERTONE_WEIGHTS.smile + opennessScore * UNDERTONE_WEIGHTS.openness;
 
-  if (combinedScore <= 0.38) {
+  if (combinedScore <= UNDERTONE_THRESHOLDS.cool) {
     return 'cool';
   }
-  if (combinedScore >= 0.68) {
+  if (combinedScore >= UNDERTONE_THRESHOLDS.warm) {
     return 'warm';
   }
 
@@ -60,12 +99,7 @@ function deriveUndertone(face: Awaited<ReturnType<typeof FaceDetection.detect>>[
 }
 
 export async function analyzeSelfie(imageUri: string): Promise<AnalysisSession> {
-  const faces = await FaceDetection.detect(imageUri, {
-    performanceMode: 'accurate',
-    landmarkMode: 'all',
-    classificationMode: 'all',
-    minFaceSize: 0.15,
-  });
+  const faces = await FaceDetection.detect(imageUri, ML_KIT_CONFIG);
 
   if (faces.length !== 1) {
     throw new Error(
@@ -82,7 +116,7 @@ export async function analyzeSelfie(imageUri: string): Promise<AnalysisSession> 
     throw new Error('The selfie looks too dark for a reliable read. Move toward even daylight and retake it.');
   }
 
-  if (Math.abs(primaryFace.rotationY) > 18 || Math.abs(primaryFace.rotationZ) > 15) {
+  if (Math.abs(primaryFace.rotationY) > MAX_FACE_ROTATION_Y || Math.abs(primaryFace.rotationZ) > MAX_FACE_ROTATION_Z) {
     throw new Error('Turn your face toward the camera and keep it upright, then retake the selfie.');
   }
 
@@ -95,7 +129,7 @@ export async function analyzeSelfie(imageUri: string): Promise<AnalysisSession> 
   }
 
   const faceArea = primaryFace.frame.width * primaryFace.frame.height;
-  const confidence = clamp(0.72 + faceArea / 180000, 0.72, 0.94);
+  const confidence = clamp(CONFIDENCE_MIN + faceArea / CONFIDENCE_SCALE, CONFIDENCE_MIN, CONFIDENCE_MAX);
 
   return {
     id: `session-${Date.now()}`,
